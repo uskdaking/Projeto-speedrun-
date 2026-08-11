@@ -1,0 +1,11 @@
+# Artefatos compilados do Java
+*.class
+
+# Configuração local do editor / ferramentas
+.claude/
+.vscode/
+.idea/
+
+# Sistema
+Thumbs.db
+.DS_Store

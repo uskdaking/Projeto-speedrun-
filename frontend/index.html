@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Média — Oficina AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="cabecalho">
+            <h1>Calculadora de Média</h1>
+            <p class="subtitulo">
+                Ferramenta acadêmica para calcular a média aritmética simples
+                das avaliações de um aluno. Notas de 0 a 10, todas com o mesmo peso.
+            </p>
+        </header>
+
+        <!-- Cartão de estado da conexão com o backend Java (Etapa 001) -->
+        <section class="cartao" id="cartao-conexao">
+            <h2>Conexão com o backend</h2>
+            <p class="descricao">
+                Esta etapa inicial verifica se o frontend consegue conversar
+                com o servidor Java através de uma requisição HTTP simples.
+            </p>
+            <button type="button" id="btn-testar" class="botao botao-secundario">
+                Testar conexão
+            </button>
+            <p id="status-conexao" class="status status-neutro" role="status" aria-live="polite">
+                Aguardando teste de conexão…
+            </p>
+        </section>
+
+        <!-- Cartão da calculadora (interface presente; cálculo será ligado na próxima etapa) -->
+        <section class="cartao" id="cartao-calculadora">
+            <h2>Avaliações</h2>
+            <p class="descricao">
+                Informe as notas de cada avaliação. A média será calculada pelo
+                backend Java em uma próxima etapa do projeto.
+            </p>
+
+            <div id="lista-avaliacoes" class="lista-avaliacoes">
+                <div class="avaliacao">
+                    <label class="rotulo">Avaliação 1</label>
+                    <input type="text" class="campo-nota" inputmode="decimal"
+                           placeholder="Ex.: 7,5" aria-label="Nota da avaliação 1">
+                </div>
+                <div class="avaliacao">
+                    <label class="rotulo">Avaliação 2</label>
+                    <input type="text" class="campo-nota" inputmode="decimal"
+                           placeholder="Ex.: 8" aria-label="Nota da avaliação 2">
+                </div>
+                <div class="avaliacao">
+                    <label class="rotulo">Avaliação 3</label>
+                    <input type="text" class="campo-nota" inputmode="decimal"
+                           placeholder="Ex.: 9" aria-label="Nota da avaliação 3">
+                </div>
+            </div>
+
+            <div class="acoes">
+                <button type="button" id="btn-calcular" class="botao botao-primario">
+                    Calcular média
+                </button>
+            </div>
+
+            <div id="area-resultado" class="area-resultado" role="status" aria-live="polite"></div>
+        </section>
+
+        <footer class="rodape">
+            <p>Projeto acadêmico — Oficina AI · Etapa 001 (estrutura inicial)</p>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

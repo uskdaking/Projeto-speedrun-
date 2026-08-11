@@ -1,0 +1,235 @@
+/* =========================================================
+   Calculadora de Média — Estilos (CSS puro, sem frameworks)
+   Projeto acadêmico — Oficina AI
+   ========================================================= */
+
+/* Variáveis de cor e espaçamento para manter consistência */
+:root {
+    --cor-fundo: #f1f5f9;
+    --cor-cartao: #ffffff;
+    --cor-texto: #1e293b;
+    --cor-texto-suave: #64748b;
+    --cor-primaria: #2563eb;
+    --cor-primaria-escura: #1d4ed8;
+    --cor-borda: #e2e8f0;
+    --cor-sucesso: #16a34a;
+    --cor-sucesso-fundo: #dcfce7;
+    --cor-erro: #dc2626;
+    --cor-erro-fundo: #fee2e2;
+    --cor-neutro-fundo: #f8fafc;
+
+    --raio: 14px;
+    --sombra: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --espaco: 16px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    line-height: 1.6;
+    padding: 24px 16px;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ---------- Cabeçalho ---------- */
+.cabecalho {
+    text-align: center;
+    padding: 8px 0;
+}
+
+.cabecalho h1 {
+    font-size: 1.9rem;
+    color: var(--cor-primaria-escura);
+    margin-bottom: 8px;
+}
+
+.subtitulo {
+    color: var(--cor-texto-suave);
+    font-size: 0.98rem;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+/* ---------- Cartões ---------- */
+.cartao {
+    background: var(--cor-cartao);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: 24px;
+}
+
+.cartao h2 {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+}
+
+.descricao {
+    color: var(--cor-texto-suave);
+    font-size: 0.92rem;
+    margin-bottom: 18px;
+}
+
+/* ---------- Lista de avaliações ---------- */
+.lista-avaliacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.avaliacao {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rotulo {
+    flex: 0 0 110px;
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.campo-nota {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 1rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+    background: var(--cor-neutro-fundo);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.campo-nota:focus {
+    outline: none;
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    background: #fff;
+}
+
+/* ---------- Botões ---------- */
+.acoes {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.botao {
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+}
+
+.botao:active {
+    transform: translateY(1px);
+}
+
+.botao-primario {
+    background: var(--cor-primaria);
+    color: #fff;
+}
+
+.botao-primario:hover {
+    background: var(--cor-primaria-escura);
+}
+
+.botao-secundario {
+    background: var(--cor-neutro-fundo);
+    color: var(--cor-primaria-escura);
+    border: 1px solid var(--cor-borda);
+}
+
+.botao-secundario:hover {
+    background: #eef2ff;
+}
+
+/* ---------- Estados de status / resultado ---------- */
+.status {
+    margin-top: 14px;
+    font-size: 0.92rem;
+    padding: 10px 14px;
+    border-radius: 10px;
+}
+
+.status-neutro {
+    background: var(--cor-neutro-fundo);
+    color: var(--cor-texto-suave);
+}
+
+.status-sucesso {
+    background: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso);
+}
+
+.status-erro {
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro);
+}
+
+.area-resultado:empty {
+    display: none;
+}
+
+.area-resultado {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+}
+
+.area-resultado.sucesso {
+    background: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso);
+}
+
+.area-resultado.erro {
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro);
+}
+
+/* ---------- Rodapé ---------- */
+.rodape {
+    text-align: center;
+    color: var(--cor-texto-suave);
+    font-size: 0.82rem;
+    padding-bottom: 8px;
+}
+
+/* ---------- Responsividade ---------- */
+@media (max-width: 480px) {
+    .avaliacao {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .rotulo {
+        flex: none;
+    }
+
+    .acoes {
+        justify-content: stretch;
+    }
+
+    .botao-primario {
+        width: 100%;
+    }
+}
