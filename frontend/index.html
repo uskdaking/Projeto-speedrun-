@@ -31,33 +31,22 @@
             </p>
         </section>
 
-        <!-- Cartão da calculadora (interface presente; cálculo será ligado na próxima etapa) -->
+        <!-- Cartão da calculadora -->
         <section class="cartao" id="cartao-calculadora">
             <h2>Avaliações</h2>
             <p class="descricao">
-                Informe as notas de cada avaliação. A média será calculada pelo
-                backend Java em uma próxima etapa do projeto.
+                Informe as notas de cada avaliação (de 0 a 10). As notas são
+                enviadas ao backend Java, que calcula a média aritmética simples
+                e devolve o resultado.
             </p>
 
-            <div id="lista-avaliacoes" class="lista-avaliacoes">
-                <div class="avaliacao">
-                    <label class="rotulo">Avaliação 1</label>
-                    <input type="text" class="campo-nota" inputmode="decimal"
-                           placeholder="Ex.: 7,5" aria-label="Nota da avaliação 1">
-                </div>
-                <div class="avaliacao">
-                    <label class="rotulo">Avaliação 2</label>
-                    <input type="text" class="campo-nota" inputmode="decimal"
-                           placeholder="Ex.: 8" aria-label="Nota da avaliação 2">
-                </div>
-                <div class="avaliacao">
-                    <label class="rotulo">Avaliação 3</label>
-                    <input type="text" class="campo-nota" inputmode="decimal"
-                           placeholder="Ex.: 9" aria-label="Nota da avaliação 3">
-                </div>
-            </div>
+            <!-- As linhas de avaliação são geradas pelo JavaScript -->
+            <div id="lista-avaliacoes" class="lista-avaliacoes"></div>
 
             <div class="acoes">
+                <button type="button" id="btn-adicionar" class="botao botao-secundario">
+                    + Adicionar avaliação
+                </button>
                 <button type="button" id="btn-calcular" class="botao botao-primario">
                     Calcular média
                 </button>

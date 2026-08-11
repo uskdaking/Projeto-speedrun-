@@ -3,22 +3,27 @@ import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Servidor HTTP mínimo do projeto — Oficina AI (Etapa 001).
+ * Servidor HTTP do projeto — Oficina AI.
  *
  * Usa apenas recursos nativos do Java (com.sun.net.httpserver),
- * sem nenhum framework externo. O objetivo desta etapa é apenas
- * responder a uma requisição simples para provar que o frontend
- * consegue conversar com o backend Java.
+ * sem nenhum framework externo.
  *
- * O cálculo real da média será adicionado em uma próxima etapa,
- * no método {@link #calcularMedia(double[])} deixado abaixo.
+ * Endpoints:
+ *   GET  /api/ping   -> confirma que o backend esta no ar
+ *   POST /api/media  -> recebe as notas e devolve a media
  *
- * Como executar (é necessário o JDK, que traz o compilador javac):
+ * A regra de negocio central (a media) fica no metodo
+ * {@link #calcularMedia(double[])}.
+ *
+ * Como executar (e necessario o JDK, que traz o compilador javac):
  *   javac MediaServer.java
  *   java MediaServer
  *
@@ -31,45 +36,24 @@ public class MediaServer {
     public static void main(String[] args) throws IOException {
         HttpServer servidor = HttpServer.create(new InetSocketAddress(PORTA), 0);
 
-        // Endpoint simples para testar a comunicação frontend -> backend.
+        // Endpoint simples para testar a comunicacao frontend -> backend.
         servidor.createContext("/api/ping", new PingHandler());
 
-        servidor.setExecutor(null); // executor padrão
+        // Endpoint que recebe as notas e devolve a media calculada.
+        servidor.createContext("/api/media", new MediaHandler());
+
+        servidor.setExecutor(null); // executor padrao
         servidor.start();
         System.out.println("Servidor Java iniciado em http://localhost:" + PORTA);
         System.out.println("Teste em: http://localhost:" + PORTA + "/api/ping");
     }
 
     /**
-     * Responde a uma requisição simples com um JSON de confirmação.
-     */
-    static class PingHandler implements HttpHandler {
-        @Override
-        public void handle(HttpExchange troca) throws IOException {
-            adicionarCors(troca);
-
-            // Trata o "preflight" enviado pelo navegador antes de requisições cross-origin.
-            if ("OPTIONS".equalsIgnoreCase(troca.getRequestMethod())) {
-                troca.sendResponseHeaders(204, -1);
-                troca.close();
-                return;
-            }
-
-            String json = "{\"status\":\"ok\","
-                    + "\"mensagem\":\"Backend Java esta funcionando.\"}";
-            enviarJson(troca, 200, json);
-        }
-    }
-
-    /**
-     * Regra de negócio central do projeto: a média aritmética simples.
+     * Regra de negocio central do projeto: a media aritmetica simples.
      * Todas as notas possuem o mesmo peso.
      *
-     * Ainda não está ligada a nenhum endpoint nesta etapa — será
-     * conectada em uma próxima etapa do projeto.
-     *
-     * @param notas notas das avaliações (esperadas entre 0 e 10)
-     * @return a média aritmética das notas
+     * @param notas notas das avaliacoes (esperadas entre 0 e 10)
+     * @return a media aritmetica das notas
      */
     static double calcularMedia(double[] notas) {
         double soma = 0;
@@ -79,6 +63,122 @@ public class MediaServer {
         return soma / notas.length;
     }
 
+    /**
+     * Responde a uma requisicao simples com um JSON de confirmacao.
+     */
+    static class PingHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange troca) throws IOException {
+            adicionarCors(troca);
+            if (tratarPreflight(troca)) {
+                return;
+            }
+            String json = "{\"status\":\"ok\","
+                    + "\"mensagem\":\"Backend Java esta funcionando.\"}";
+            enviarJson(troca, 200, json);
+        }
+    }
+
+    /**
+     * Recebe as notas (JSON: {"notas":[7,8,9]}), valida, calcula a media
+     * e devolve o resultado. A validacao tambem acontece aqui, no backend,
+     * para que a regra fique centralizada no Java.
+     */
+    static class MediaHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange troca) throws IOException {
+            adicionarCors(troca);
+            if (tratarPreflight(troca)) {
+                return;
+            }
+
+            if (!"POST".equalsIgnoreCase(troca.getRequestMethod())) {
+                enviarJson(troca, 405, "{\"erro\":\"Use o metodo POST para calcular a media.\"}");
+                return;
+            }
+
+            String corpo = lerCorpo(troca);
+
+            double[] notas;
+            try {
+                notas = extrairNotas(corpo);
+            } catch (NumberFormatException e) {
+                enviarJson(troca, 400,
+                        "{\"erro\":\"Uma das notas nao e um numero valido.\"}");
+                return;
+            }
+
+            // Validacoes da regra de negocio.
+            if (notas.length == 0) {
+                enviarJson(troca, 400,
+                        "{\"erro\":\"Informe pelo menos uma nota valida.\"}");
+                return;
+            }
+            for (double nota : notas) {
+                if (nota < 0 || nota > 10) {
+                    enviarJson(troca, 400,
+                            "{\"erro\":\"As notas devem estar entre 0 e 10.\"}");
+                    return;
+                }
+            }
+
+            double media = calcularMedia(notas);
+            String json = "{\"media\":" + media + ",\"quantidade\":" + notas.length + "}";
+            enviarJson(troca, 200, json);
+        }
+    }
+
+    /**
+     * Extrai as notas de um corpo JSON no formato {"notas":[7,8,9]}.
+     * Faz uma leitura simples (sem biblioteca externa): pega o trecho
+     * entre colchetes e converte cada valor para numero.
+     */
+    private static double[] extrairNotas(String corpo) {
+        int inicio = corpo.indexOf('[');
+        int fim = corpo.indexOf(']');
+        if (inicio < 0 || fim < 0 || fim <= inicio + 1) {
+            return new double[0];
+        }
+        String miolo = corpo.substring(inicio + 1, fim).trim();
+        if (miolo.isEmpty()) {
+            return new double[0];
+        }
+        String[] partes = miolo.split(",");
+        List<Double> lista = new ArrayList<>();
+        for (String parte : partes) {
+            String valor = parte.trim();
+            if (!valor.isEmpty()) {
+                lista.add(Double.parseDouble(valor));
+            }
+        }
+        double[] notas = new double[lista.size()];
+        for (int i = 0; i < notas.length; i++) {
+            notas[i] = lista.get(i);
+        }
+        return notas;
+    }
+
+    /** Le todo o corpo da requisicao como texto. */
+    private static String lerCorpo(HttpExchange troca) throws IOException {
+        try (InputStream entrada = troca.getRequestBody()) {
+            byte[] dados = entrada.readAllBytes();
+            return new String(dados, StandardCharsets.UTF_8);
+        }
+    }
+
+    /**
+     * Trata o "preflight" (OPTIONS) que o navegador envia antes de
+     * requisicoes cross-origin. Retorna true se ja respondeu.
+     */
+    private static boolean tratarPreflight(HttpExchange troca) throws IOException {
+        if ("OPTIONS".equalsIgnoreCase(troca.getRequestMethod())) {
+            troca.sendResponseHeaders(204, -1);
+            troca.close();
+            return true;
+        }
+        return false;
+    }
+
     /** Libera o acesso do frontend (CORS) para facilitar os testes locais. */
     private static void adicionarCors(HttpExchange troca) {
         troca.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
@@ -86,7 +186,7 @@ public class MediaServer {
         troca.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type");
     }
 
-    /** Envia uma resposta JSON com o código de status informado. */
+    /** Envia uma resposta JSON com o codigo de status informado. */
     private static void enviarJson(HttpExchange troca, int codigo, String json) throws IOException {
         byte[] corpo = json.getBytes(StandardCharsets.UTF_8);
         troca.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
