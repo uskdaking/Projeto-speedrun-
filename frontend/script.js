@@ -4,10 +4,10 @@
 
    Responsável por: capturar as notas, validar, enviar ao
    backend Java, receber a média e atualizar a tela.
-   ========================================================= */
 
-// Endereço do backend Java. Ajuste aqui se mudar a porta do servidor.
-const URL_BACKEND = "http://localhost:8080";
+   O endereço do backend (URL_BACKEND) vem do arquivo config.js,
+   carregado antes deste script no index.html.
+   ========================================================= */
 
 // Elementos usados na página
 const btnTestar = document.getElementById("btn-testar");

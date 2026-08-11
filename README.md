@@ -29,9 +29,12 @@ ProjetoMedia/
 ├── frontend/
 │   ├── index.html   estrutura da página
 │   ├── style.css    aparência (CSS próprio, responsivo)
+│   ├── config.js    URL do backend (local x produção)
 │   └── script.js    interação e chamada ao backend
 ├── backend/
-│   └── MediaServer.java   servidor Java + regra de cálculo
+│   ├── MediaServer.java   servidor Java + regra de cálculo
+│   └── Dockerfile         empacota o backend para deploy
+├── netlify.toml     publica o frontend na Netlify
 ├── README.md
 └── AGENTS.md
 ```
@@ -102,8 +105,8 @@ média = soma das notas / quantidade de notas
 ```
 
 Ela fica no método `calcularMedia(double[] notas)` em
-[`backend/MediaServer.java`](backend/MediaServer.java), deixado pronto para ser
-conectado a um endpoint na próxima etapa.
+[`backend/MediaServer.java`](backend/MediaServer.java), chamado pelo endpoint
+`POST /api/media`.
 
 ## Como frontend e backend se comunicam
 
@@ -121,6 +124,44 @@ O frontend valida as notas (aceitando vírgula ou ponto, ex.: `7,5`), envia a
 lista para `POST /api/media`, o Java calcula a média e o resultado é exibido
 na tela. A validação também é refeita no backend, mantendo a regra centralizada.
 
+## Deploy
+
+O frontend e o backend são publicados **separadamente**, pois a Netlify hospeda
+apenas sites estáticos e não executa um servidor Java.
+
+### Onde ajustar a URL do backend
+
+O único lugar a configurar é [`frontend/config.js`](frontend/config.js):
+em `localhost` ele usa `http://localhost:8080`; no site publicado, ele usa a
+variável `BACKEND_PRODUCAO`, onde você coloca a URL HTTPS do backend hospedado.
+
+### Frontend na Netlify
+
+1. Conecte o repositório do GitHub na Netlify.
+2. A Netlify lê o [`netlify.toml`](netlify.toml), que publica a pasta `frontend`
+   (site estático, sem passo de build).
+3. Após publicar o backend, edite `BACKEND_PRODUCAO` em `frontend/config.js` com
+   a URL do backend e faça um novo commit — a Netlify republica automaticamente.
+
+### Backend Java em um host de contêiner
+
+A Netlify não roda o backend. Use um serviço que execute contêineres
+(por exemplo Render, Railway ou Fly.io), a partir do
+[`backend/Dockerfile`](backend/Dockerfile):
+
+1. Crie um serviço apontando para este repositório, com a raiz/contexto em
+   `backend/` (onde está o `Dockerfile`).
+2. O servidor lê a porta da variável de ambiente `PORT` (fornecida pelo host);
+   localmente, sem `PORT`, usa 8080.
+3. Confirme que o serviço expõe HTTPS — o frontend na Netlify (HTTPS) só
+   consegue chamar um backend também em HTTPS.
+
+> Observação: o backend libera CORS para qualquer origem (`*`) para facilitar os
+> testes. Em produção, é possível restringir à URL do site na Netlify.
+
+> Importante: nenhum deploy é feito automaticamente. Publique quando quiser,
+> seguindo os passos acima.
+
 ## Situação atual
 
 - [x] Estrutura de pastas
@@ -130,3 +171,4 @@ na tela. A validação também é refeita no backend, mantendo a regra centraliz
 - [x] Adicionar/remover avaliações na tela
 - [x] Cálculo da média enviado ao backend Java
 - [x] Validação de notas (0–10, vazias, não numéricas) com mensagens amigáveis
+- [x] Preparação para deploy (Netlify + Dockerfile do backend)

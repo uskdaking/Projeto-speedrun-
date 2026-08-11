@@ -2,6 +2,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -31,10 +32,9 @@ import java.util.List;
  */
 public class MediaServer {
 
-    private static final int PORTA = 8080;
-
     public static void main(String[] args) throws IOException {
-        HttpServer servidor = HttpServer.create(new InetSocketAddress(PORTA), 0);
+        int porta = lerPorta();
+        HttpServer servidor = HttpServer.create(new InetSocketAddress(porta), 0);
 
         // Endpoint simples para testar a comunicacao frontend -> backend.
         servidor.createContext("/api/ping", new PingHandler());
@@ -44,8 +44,24 @@ public class MediaServer {
 
         servidor.setExecutor(null); // executor padrao
         servidor.start();
-        System.out.println("Servidor Java iniciado em http://localhost:" + PORTA);
-        System.out.println("Teste em: http://localhost:" + PORTA + "/api/ping");
+        System.out.println("Servidor Java iniciado na porta " + porta);
+        System.out.println("Local: http://localhost:" + porta + "/api/ping");
+    }
+
+    /**
+     * Le a porta da variavel de ambiente PORT (usada por hosts na nuvem,
+     * como Render/Railway). Se nao existir, usa 8080 para desenvolvimento local.
+     */
+    private static int lerPorta() {
+        String porta = System.getenv("PORT");
+        if (porta != null && !porta.trim().isEmpty()) {
+            try {
+                return Integer.parseInt(porta.trim());
+            } catch (NumberFormatException e) {
+                // valor invalido: cai para a porta padrao
+            }
+        }
+        return 8080;
     }
 
     /**
@@ -158,11 +174,16 @@ public class MediaServer {
         return notas;
     }
 
-    /** Le todo o corpo da requisicao como texto. */
+    /** Le todo o corpo da requisicao como texto (compativel com Java 8+). */
     private static String lerCorpo(HttpExchange troca) throws IOException {
-        try (InputStream entrada = troca.getRequestBody()) {
-            byte[] dados = entrada.readAllBytes();
-            return new String(dados, StandardCharsets.UTF_8);
+        try (InputStream entrada = troca.getRequestBody();
+             ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
+            byte[] pedaco = new byte[1024];
+            int lidos;
+            while ((lidos = entrada.read(pedaco)) != -1) {
+                buffer.write(pedaco, 0, lidos);
+            }
+            return new String(buffer.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 

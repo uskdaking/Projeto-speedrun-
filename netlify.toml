@@ -1,0 +1,8 @@
+# Configuração da Netlify — publica apenas o frontend estático.
+# O backend Java NÃO roda na Netlify; deve ser hospedado à parte
+# (veja o Dockerfile em backend/ e a seção "Deploy" do README.md).
+
+[build]
+  publish = "frontend"
+  # Site estático (HTML/CSS/JS puro): não há passo de build.
+  command = ""
